@@ -37,8 +37,11 @@ def frozen_split_manifest(root: Path) -> dict:
 
 
 def load_encoder() -> SentenceTransformer:
-    snapshot = snapshot_download(repo_id=MODEL_ID, revision=MODEL_REVISION,
-                                 local_files_only=os.environ.get("HF_HUB_OFFLINE") == "1")
+    # INTENT_ENCODER_DIR points at a directory that already holds this pinned revision's
+    # files (the Docker image ships only the ~90 MB the demo needs instead of the full repo).
+    snapshot = os.environ.get("INTENT_ENCODER_DIR") or snapshot_download(
+        repo_id=MODEL_ID, revision=MODEL_REVISION,
+        local_files_only=os.environ.get("HF_HUB_OFFLINE") == "1")
     encoder = SentenceTransformer(snapshot, device="cpu", local_files_only=True)
     encoder.eval()
     return encoder

@@ -13,6 +13,8 @@ from pathlib import Path
 
 from fastapi import Depends, FastAPI, Header, HTTPException, status
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field, field_validator
 
 from backend.service import ChatService, FrozenPredictor
@@ -22,6 +24,22 @@ ROOT = Path(__file__).resolve().parents[1]
 LOGGER = logging.getLogger(__name__)
 
 
+def load_env_file(path: Path) -> None:
+    """Read KEY=VALUE lines from a local .env without overriding real environment variables."""
+    if not path.is_file():
+        return
+    for line in path.read_text(encoding="utf-8-sig").splitlines():
+        line = line.strip()
+        if not line or line.startswith("#") or "=" not in line:
+            continue
+        key, _, value = line.partition("=")
+        key, value = key.strip(), value.strip()
+        if len(value) >= 2 and value[0] == value[-1] and value[0] in "\"'":
+            value = value[1:-1]
+        if key and value:
+            os.environ.setdefault(key, value)
+
+
 @dataclass(frozen=True)
 class Settings:
     root: Path = ROOT
@@ -29,14 +47,17 @@ class Settings:
     admin_username: str | None = None
     admin_password: str | None = None
     cors_origins: tuple[str, ...] = ("http://localhost:5173", "http://127.0.0.1:5173")
+    frontend_dir: Path | None = None  # built React app served by FastAPI; None disables it
 
     @classmethod
     def from_env(cls) -> "Settings":
         root = Path(os.environ.get("DEMO_ROOT") or ROOT).resolve()
+        load_env_file(root / ".env")
         db_path = Path(os.environ.get("DEMO_DB_PATH") or root / "data/demo/demo_store.sqlite").resolve()
         origins = tuple(x.strip() for x in os.environ.get(
             "DEMO_CORS_ORIGINS", "http://localhost:5173,http://127.0.0.1:5173").split(",") if x.strip())
-        return cls(root=root, db_path=db_path,
+        frontend_dir = Path(os.environ.get("DEMO_FRONTEND_DIR") or root / "frontend/dist").resolve()
+        return cls(root=root, db_path=db_path, frontend_dir=frontend_dir,
                    admin_username=os.environ.get("DEMO_ADMIN_USERNAME"),
                    admin_password=os.environ.get("DEMO_ADMIN_PASSWORD"), cors_origins=origins)
 
@@ -246,6 +267,21 @@ def create_app(settings: Settings | None = None, predictor_factory=FrozenPredict
         return {"counts": store.counts(), "model_version": service.predictor.model_version,
                 "knowledge_intent_count": len(service.predictor.intents),
                 "intents": sorted(service.predictor.intents), "simulated": True}
+
+    dist = config.frontend_dir
+    if dist is not None and (dist / "index.html").is_file():
+        # Single-process deployment: the same server answers /api and the React pages.
+        if (dist / "assets").is_dir():
+            app.mount("/assets", StaticFiles(directory=dist / "assets"), name="assets")
+
+        @app.get("/{path:path}", include_in_schema=False)
+        def frontend(path: str):
+            if path == "api" or path.startswith("api/"):
+                raise HTTPException(status_code=404, detail="Not found")
+            candidate = (dist / path).resolve()
+            if path and candidate.is_file() and dist.resolve() in candidate.parents:
+                return FileResponse(candidate)
+            return FileResponse(dist / "index.html")  # /, /admin and other client-side routes
 
     return app
 

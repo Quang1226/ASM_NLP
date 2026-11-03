@@ -1,0 +1,17 @@
+# docker compose up --build   ->   http://localhost:8080  (admin: http://localhost:8080/admin)
+services:
+  app:
+    build: .
+    image: demo-tech-store
+    ports:
+      # Host port; set DEMO_PORT=9090 if 8080 is taken. Bound to this computer only, so
+      # /admin and the stored chats are not reachable from the local network.
+      - "127.0.0.1:${DEMO_PORT:-8080}:8000"
+    env_file:
+      - path: .env        # optional: copy .env.example to .env to enable admin login
+        required: false
+    volumes:
+      - demo-data:/data   # SQLite chats, contacts and edited answers survive restarts
+
+volumes:
+  demo-data:

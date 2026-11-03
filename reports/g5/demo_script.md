@@ -13,7 +13,7 @@ Bốn câu hỏi dưới đây đã được thử với model G3 và KB hiện 
    export DEMO_DB_PATH=/private/tmp/nlp_asm_recording.sqlite
    export DEMO_ADMIN_USERNAME=demo_reviewer
    export DEMO_ADMIN_PASSWORD=demo_only_recording
-   HF_HUB_OFFLINE=1 .venv/bin/python -m uvicorn backend.main:app --host 127.0.0.1 --port 8000
+   HF_HUB_OFFLINE=1 .venv/bin/python -m uvicorn backend.main:app --host 127.0.0.1 --port 8080
    ```
 
 3. Terminal 2 chạy giao diện:
@@ -23,7 +23,7 @@ Bốn câu hỏi dưới đây đã được thử với model G3 và KB hiện 
    npm run dev -- --host 127.0.0.1
    ```
 
-4. Kiểm tra `http://127.0.0.1:8000/api/health` trả `ready: true`. Mở `http://127.0.0.1:5173/` để quay cửa hàng. Mở `/admin` trong tab riêng và đăng nhập **trước khi bấm Record**.
+4. Kiểm tra `http://127.0.0.1:8080/api/health` trả `ready: true`. Mở `http://127.0.0.1:5173/` để quay cửa hàng. Mở `/admin` trong tab riêng và đăng nhập **trước khi bấm Record**.
 5. Đặt zoom trình duyệt 100%. Bật Không làm phiền. Ẩn bookmark, tab cá nhân và thông báo. Không mở danh sách liên hệ; chỉ quay trang **Knowledge base**.
 
 ## Các cảnh và lời thoại đọc nguyên văn

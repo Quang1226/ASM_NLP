@@ -1,0 +1,10 @@
+# Several files are verified by SHA-256 (frozen bundle, challenge set, splits). Keep LF line
+# endings on Windows checkouts so those hashes still match, and never touch binaries.
+* text=auto eol=lf
+# CSVs written by Python's csv module use CRLF and are hash-checked: keep their exact bytes.
+*.csv -text
+*.npy binary
+*.joblib binary
+*.png binary
+*.pdf binary
+*.svg text eol=lf

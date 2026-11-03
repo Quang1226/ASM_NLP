@@ -6,6 +6,17 @@ NLP course project: compare text representations and trained intent classifiers,
 
 Gates G1–G4 are complete. E5 is the frozen intent model. The local API, storefront, chat widget, and admin workspace are implemented. G5 report and submission packaging are in progress.
 
+## Run the demo (macOS and Windows)
+
+The fastest way to see the demo is Docker. No API key is needed; only optional admin credentials in a local `.env` file.
+
+```bash
+cp .env.example .env        # Windows PowerShell: Copy-Item .env.example .env
+docker compose up --build   # then open http://localhost:8080
+```
+
+FastAPI serves the built React app and the API on one port. The Docker image uses CPU-only PyTorch 2.14.1 (about 2.1 GB in total). It was checked against the original environment on 29 questions: identical actions, intents and KB references, and probabilities within 1e-6. The step-by-step guide for Docker and for native macOS and Windows setups, with a verification checklist and troubleshooting, is in [`docs/RUN_GUIDE.md`](docs/RUN_GUIDE.md).
+
 ## Clean setup for a marker
 
 Use Python 3.12 and Node.js with npm. The commands below start from this project root. Python packages need PyPI access. The first data and encoder downloads need Hugging Face access. Disk space must also cover the encoder, the training embedding bank, and local datasets.
@@ -120,7 +131,7 @@ After completing the G1–G3 setup above, start the API and frontend in separate
 # Terminal 1 — use your own local credentials; do not commit them.
 export DEMO_ADMIN_USERNAME='your_admin_name'
 export DEMO_ADMIN_PASSWORD='your_private_password'
-HF_HUB_OFFLINE=1 .venv/bin/uvicorn backend.main:app --host 127.0.0.1 --port 8000
+HF_HUB_OFFLINE=1 .venv/bin/uvicorn backend.main:app --host 127.0.0.1 --port 8080
 
 # Terminal 2
 cd frontend
@@ -128,7 +139,7 @@ npm ci
 npm run dev
 ```
 
-Open `http://127.0.0.1:5173/` for the storefront/chat and `http://127.0.0.1:5173/admin` for the admin workspace. `HF_HUB_OFFLINE=1` works after the pinned Hugging Face model has been downloaded by `train_e5.py`; omit it for the first download. The frontend proxies `/api` to port 8000 during development. There are no default admin credentials. The contact form stores only a visitor's explicit submission in this local demo; it does not notify a real person. Messages and contact details stay in the local SQLite file; do not distribute that file.
+Open `http://127.0.0.1:5173/` for the storefront/chat and `http://127.0.0.1:5173/admin` for the admin workspace. `HF_HUB_OFFLINE=1` works after the pinned Hugging Face model has been downloaded by `train_e5.py`; omit it for the first download. The frontend proxies `/api` to port 8080 during development. There are no default admin credentials. The contact form stores only a visitor's explicit submission in this local demo; it does not notify a real person. Messages and contact details stay in the local SQLite file; do not distribute that file.
 
 Run checks with `.venv/bin/python -m pytest -q` and `cd frontend && npm run build`.
 

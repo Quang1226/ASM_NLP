@@ -209,3 +209,36 @@ def test_order_status_and_negation_product_rules(tmp_path):
         assert ask("please cancel my order")["kb_reference"] == "KB-CANCEL-ORDER"
         refund = ask("where is my refund")
         assert (refund["kb_reference"], refund["decision_reason"]) == ("KB-TRACK-REFUND", "refund_status_rule")
+
+
+def test_fastapi_serves_built_frontend_without_shadowing_api(tmp_path):
+    dist = tmp_path / "dist"
+    (dist / "assets").mkdir(parents=True)
+    (dist / "index.html").write_text("<div id='root'>app</div>", encoding="utf-8")
+    (dist / "assets" / "app.js").write_text("console.log(1)", encoding="utf-8")
+    (tmp_path / "secret.txt").write_text("do not serve", encoding="utf-8")
+    settings = Settings(root=ROOT, db_path=tmp_path / "fresh_demo.sqlite", frontend_dir=dist)
+    with TestClient(create_app(settings, predictor_factory=FakePredictor)) as client:
+        assert "app" in client.get("/").text
+        assert "app" in client.get("/admin").text
+        assert client.get("/assets/app.js").text == "console.log(1)"
+        assert client.get("/api/health").json()["ready"] is True
+        assert client.get("/api/nope").status_code == 404
+        assert client.get("/api/nope").headers["content-type"].startswith("application/json")
+        assert "do not serve" not in client.get("/..%2Fsecret.txt").text
+        assert "do not serve" not in client.get("/%2e%2e/secret.txt").text
+
+
+def test_env_file_does_not_override_real_environment(tmp_path, monkeypatch):
+    from backend.main import load_env_file
+    env = tmp_path / ".env"
+    env.write_text("# c\nDEMO_T_A=from_file\nDEMO_T_B='quoted value'\nDEMO_T_C=\nDEMO_T_D=keep_me\n", encoding="utf-8")
+    monkeypatch.setenv("DEMO_T_D", "from_shell")
+    for name in ("DEMO_T_A", "DEMO_T_B", "DEMO_T_C"):
+        monkeypatch.delenv(name, raising=False)
+    load_env_file(env)
+    import os
+    assert (os.environ["DEMO_T_A"], os.environ["DEMO_T_B"], os.environ["DEMO_T_D"]) == ("from_file", "quoted value", "from_shell")
+    assert "DEMO_T_C" not in os.environ
+    for name in ("DEMO_T_A", "DEMO_T_B"):
+        monkeypatch.delenv(name, raising=False)
