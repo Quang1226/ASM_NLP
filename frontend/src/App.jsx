@@ -89,7 +89,7 @@ function DiagnosticsCard({ meta }) {
     <ScoreMeter label="Classifier probability" value={meta.score} threshold={meta.decision_thresholds?.clarify_probability} kind="clarify" />
     <ScoreMeter label="Nearest train cosine" value={meta.nearest_train_cosine} threshold={meta.decision_thresholds?.scope_similarity} kind="scope" />
     <div className="diagnostic-details"><span>Intent</span><strong>{meta.predicted_intent?.replaceAll('_', ' ')}</strong><span>KB</span><strong>{meta.kb_reference}</strong><span>Route</span><strong>{meta.decision_reason?.replaceAll('_', ' ')}</strong></div>
-    <p>Classifier probability is for the predicted intent, not the chance that a question is in scope. A human request or hardware repair boundary can override these thresholds.</p>
+    <p>Classifier probability is for the predicted intent, not the chance that a question is in scope. A human request or a product rule (hardware repair, negated request, order status) can override these thresholds.</p>
   </div>;
 }
 
@@ -108,6 +108,8 @@ function ChatWidget({ openSignal }) {
   const bottomRef = useRef(null);
   const idRef = useRef(0);
   const sessionPromiseRef = useRef(null);
+  const activeSessionRef = useRef(null);
+  activeSessionRef.current = sessionId;
 
   useEffect(() => {
     if (openSignal > 0) { setOpen(true); setMinimized(false); }
@@ -140,11 +142,21 @@ function ChatWidget({ openSignal }) {
     setInput('');
     setBusy(true);
     addMessage('user', text);
+    const sentSession = sessionId;
     try {
-      const response = await chatAPI.message(sessionId, text);
+      const response = await chatAPI.message(sentSession, text);
+      if (activeSessionRef.current !== sentSession) return; // "New chat" started meanwhile
       addMessage('bot', response.message_text, response);
     } catch (error) {
-      addMessage('bot', 'I could not reach the demo assistant. Please try again in a moment.');
+      if (activeSessionRef.current !== sentSession) return;
+      if (error.status === 404) {
+        // The server no longer knows this session (e.g. its database was recreated).
+        sessionPromiseRef.current = null;
+        setSessionId(null);
+        addMessage('bot', 'This chat session expired. I started a new one; please send your message again.');
+      } else {
+        addMessage('bot', 'I could not reach the demo assistant. Please try again in a moment.');
+      }
     } finally {
       setBusy(false);
     }

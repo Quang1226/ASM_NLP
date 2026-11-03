@@ -177,9 +177,15 @@ def create_app(settings: Settings | None = None, predictor_factory=FrozenPredict
     def admin_login(payload: LoginIn):
         if not config.admin_username or not config.admin_password:
             raise HTTPException(status_code=503, detail="Demo admin login is not configured")
-        if not (secrets.compare_digest(payload.username, config.admin_username)
-                and secrets.compare_digest(payload.password, config.admin_password)):
+        # Compare UTF-8 bytes: compare_digest raises TypeError for non-ASCII str.
+        # Evaluate both so a wrong username does not skip the password check.
+        user_ok = secrets.compare_digest(payload.username.encode("utf-8"), config.admin_username.encode("utf-8"))
+        password_ok = secrets.compare_digest(payload.password.encode("utf-8"), config.admin_password.encode("utf-8"))
+        if not (user_ok and password_ok):
             raise HTTPException(status_code=401, detail="Invalid credentials")
+        now = time.time()
+        for stale in [t for t, expiry in app.state.admin_tokens.items() if expiry <= now]:
+            del app.state.admin_tokens[stale]
         token = secrets.token_urlsafe(32)
         app.state.admin_tokens[token] = time.time() + 8 * 3600
         return {"access_token": token, "token_type": "bearer", "expires_in": 8 * 3600}
@@ -238,7 +244,8 @@ def create_app(settings: Settings | None = None, predictor_factory=FrozenPredict
     @app.get("/api/admin/diagnostics", dependencies=[Depends(require_admin)])
     def diagnostics(store: DemoStore = Depends(ready_store), service: ChatService = Depends(ready_service)):
         return {"counts": store.counts(), "model_version": service.predictor.model_version,
-                "knowledge_intent_count": len(service.predictor.intents), "simulated": True}
+                "knowledge_intent_count": len(service.predictor.intents),
+                "intents": sorted(service.predictor.intents), "simulated": True}
 
     return app
 

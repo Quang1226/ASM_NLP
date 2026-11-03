@@ -45,7 +45,7 @@ function AdminLogin({ onLogin }) {
   </div>;
 }
 
-function KnowledgePanel({ token, onUnauthorized }) {
+function KnowledgePanel({ token, onUnauthorized, modelIntents }) {
   const [entries, setEntries] = useState([]);
   const [query, setQuery] = useState('');
   const [editing, setEditing] = useState(null);
@@ -87,7 +87,8 @@ function KnowledgePanel({ token, onUnauthorized }) {
   };
 
   const filtered = entries.filter((item) => `${item.intent} ${item.kb_reference} ${item.response}`.toLowerCase().includes(query.toLowerCase()));
-  const intents = [...new Set(entries.map((item) => item.intent))].sort();
+  // Trained intents come from the API so an intent stays addable after its last entry is deleted.
+  const intents = [...new Set([...(modelIntents || []), ...entries.map((item) => item.intent)])].sort();
   return <section className="admin-panel">
     <div className="panel-heading"><div><span className="section-kicker">CONTENT LIBRARY</span><h2>Knowledge base</h2><p>Review and customize demo responses for each trained intent.</p></div><button className="admin-primary" onClick={() => { setShowCreate(true); setEditing(null); setDraft({ intent: intents[0] || '', response: '', active: true }); }}><Plus size={17} /> Add answer</button></div>
     <div className="admin-toolbar"><label className="search-box"><Search size={18} /><input placeholder="Search intents, references, responses…" value={query} onChange={(e) => setQuery(e.target.value)} /></label><span>{filtered.length} entries</span></div>
@@ -148,5 +149,5 @@ export default function AdminPage() {
   }, [token, logout]);
 
   if (!token) return <AdminLogin onLogin={setToken} />;
-  return <div className="admin-shell"><aside className="admin-sidebar"><a href="/" className="admin-brand"><span className="brand-glyph"><Cpu size={20} /></span><span>Demo<span>Tech</span>Store</span></a><div className="workspace-label">WORKSPACE</div><nav><button className={tab === 'knowledge' ? 'active' : ''} onClick={() => setTab('knowledge')}><BookOpen size={19} /> Knowledge base <ChevronRight size={15} /></button><button className={tab === 'leads' ? 'active' : ''} onClick={() => setTab('leads')}><ClipboardList size={19} /> Contact requests <ChevronRight size={15} /></button></nav><div className="sidebar-bottom"><span><ShieldCheck size={17} /> Local demo only</span><button onClick={() => { adminAPI.call('/logout', token, { method: 'POST' }).catch(() => {}); logout(); }}><LogOut size={17} /> Sign out</button></div></aside><div className="admin-main"><header className="admin-topbar"><div><span className="section-kicker">DEMO MANAGEMENT</span><strong>{tab === 'knowledge' ? 'Knowledge base' : 'Contact requests'}</strong></div><div className="topbar-right"><span className="admin-version"><i /> {diagnostics?.model_version || 'Local demo'}</span><a href="/" target="_blank" rel="noreferrer">View store <ArrowRight size={15} /></a></div></header><main>{tab === 'knowledge' ? <KnowledgePanel token={token} onUnauthorized={logout} /> : <LeadsPanel token={token} onUnauthorized={logout} />}</main></div></div>;
+  return <div className="admin-shell"><aside className="admin-sidebar"><a href="/" className="admin-brand"><span className="brand-glyph"><Cpu size={20} /></span><span>Demo<span>Tech</span>Store</span></a><div className="workspace-label">WORKSPACE</div><nav><button className={tab === 'knowledge' ? 'active' : ''} onClick={() => setTab('knowledge')}><BookOpen size={19} /> Knowledge base <ChevronRight size={15} /></button><button className={tab === 'leads' ? 'active' : ''} onClick={() => setTab('leads')}><ClipboardList size={19} /> Contact requests <ChevronRight size={15} /></button></nav><div className="sidebar-bottom"><span><ShieldCheck size={17} /> Local demo only</span><button onClick={() => { adminAPI.call('/logout', token, { method: 'POST' }).catch(() => {}); logout(); }}><LogOut size={17} /> Sign out</button></div></aside><div className="admin-main"><header className="admin-topbar"><div><span className="section-kicker">DEMO MANAGEMENT</span><strong>{tab === 'knowledge' ? 'Knowledge base' : 'Contact requests'}</strong></div><div className="topbar-right"><span className="admin-version"><i /> {diagnostics?.model_version || 'Local demo'}</span><a href="/" target="_blank" rel="noreferrer">View store <ArrowRight size={15} /></a></div></header><main>{tab === 'knowledge' ? <KnowledgePanel token={token} onUnauthorized={logout} modelIntents={diagnostics?.intents} /> : <LeadsPanel token={token} onUnauthorized={logout} />}</main></div></div>;
 }

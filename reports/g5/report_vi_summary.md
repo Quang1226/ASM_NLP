@@ -36,7 +36,7 @@ Trên máy Apple Silicon CPU, đường xử lý E5 có trung vị 8,382 ms và 
 
 FastAPI dùng mô hình E5 đã khóa để dự đoán và quyết định hành động. Sau đó, API lấy nội dung từ KB và phản hồi. React cung cấp cửa hàng giả lập, widget chat và trang quản trị. Kho tri thức có 27 câu trả lời theo ý định cùng bốn fallback. Sinh viên đã duyệt toàn bộ ngày 28/10/2026. Các luồng `guide`, `clarify`, `scope_boundary` và `handoff` có phản hồi xác định. Demo chạy cục bộ, không cần API LLM trả phí.
 
-Bitext có nhiều mẫu câu tổng hợp và mẫu lặp. Ví dụ, hai nhãn hóa đơn chỉ dùng bốn mã hóa đơn cố định. Bộ challenge final cũng không hoàn toàn blind. Các dòng cuối từng hiện ra trong lúc xem schema, trước khi khóa mô hình. Mã chọn mô hình không dùng chúng. Vì chỉ có 22 câu final, kết quả không đủ để ước lượng độ tin cậy ngoài thực tế. Xác suất của bộ phân loại cũng không phải xác suất câu hỏi thuộc phạm vi hỗ trợ.
+Bitext có nhiều mẫu câu tổng hợp và mẫu lặp. Ví dụ, hai nhãn hóa đơn chỉ dùng bốn mã hóa đơn cố định. Bộ challenge final cũng không hoàn toàn blind. Các dòng cuối từng hiện ra trong lúc xem schema, trước khi khóa mô hình. Mã chọn mô hình không dùng chúng. Vì chỉ có 22 câu final, kết quả không đủ để ước lượng độ tin cậy ngoài thực tế. Xác suất của bộ phân loại cũng không phải xác suất câu hỏi thuộc phạm vi hỗ trợ. Mọi mô hình chỉ thử C trong {0,1; 1; 10}; E1, E3 và E5 đều chọn giá trị lớn nhất, nên C tốt nhất có thể nằm ngoài lưới. Bỏ bước chuẩn hóa còn làm macro-F1 tăng nhẹ (0,984594 lên 0,985008); thí nghiệm không chứng minh chuẩn hóa có lợi. Demo còn bốn luật sản phẩm đặt sau chính sách đã khóa (sửa phần cứng, câu phủ định, "where is my order", "where is my refund"); các luật này không nằm trong số đo nào của báo cáo.
 
 ## 5. Kết luận và phần còn lại
 

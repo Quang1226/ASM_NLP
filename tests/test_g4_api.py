@@ -141,3 +141,71 @@ def test_reviewed_seed_copy_refreshes_without_overwriting_admin_edits(tmp_path):
     kb_path.write_text(json.dumps(source), encoding="utf-8")
     store = DemoStore(db_path, kb_path)
     assert store.response_for_intent("track_order")["response"] == "My local admin wording."
+
+
+def test_non_ascii_login_is_rejected_not_a_server_error(tmp_path):
+    settings = Settings(root=ROOT, db_path=tmp_path / "fresh_demo.sqlite",
+                        admin_username="localadmin", admin_password="pässword")
+    with TestClient(create_app(settings, predictor_factory=FakePredictor)) as client:
+        assert client.post("/api/admin/login", json={"username": "é", "password": "x"}).status_code == 401
+        assert client.post("/api/admin/login", json={"username": "localadmin", "password": "é"}).status_code == 401
+        ok = client.post("/api/admin/login", json={"username": "localadmin", "password": "pässword"})
+        assert ok.status_code == 200
+        headers = {"Authorization": f"Bearer {ok.json()['access_token']}"}
+        diagnostics = client.get("/api/admin/diagnostics", headers=headers).json()
+        assert len(diagnostics["intents"]) == 27 and "track_order" in diagnostics["intents"]
+
+
+def test_self_repair_rule_ignores_store_process_and_handoff():
+    from backend.service import is_self_repair_request
+    assert is_self_repair_request("How do I repair my laptop screen myself?")
+    assert not is_self_repair_request("I want to open a ticket for my order, step-by-step please, for my laptop")
+    assert not is_self_repair_request("How do I replace the battery in my laptop order step by step")
+
+
+def test_handoff_is_not_overridden_by_repair_boundary(tmp_path):
+    settings = Settings(root=ROOT, db_path=tmp_path / "fresh_demo.sqlite")
+    with TestClient(create_app(settings, predictor_factory=FakePredictor)) as client:
+        session = client.post("/api/chat/start").json()["session_id"]
+        reply = client.post("/api/chat/message", json={
+            "session_id": session, "message_text": "I want a human to repair my laptop screen myself"}).json()
+        assert (reply["action_taken"], reply["kb_reference"]) == ("handoff", "KB-HUMAN-AGENT")
+
+
+def test_order_status_and_negation_product_rules(tmp_path):
+    from backend.service import is_negated_action, is_order_location_request
+    for text in ("where is my order", "Where's my package?", "Can you track my package please"):
+        assert is_order_location_request(text), text
+    for text in ("where is my refund", "Where is my invoice?", "where is the store located"):
+        assert not is_order_location_request(text), text
+    for text in ("I don't want to cancel my order", "I do not want a refund, I want to exchange it",
+                 "I am not trying to cancel anything", "no need to cancel my order"):
+        assert is_negated_action(text), text
+    for text in ("please cancel my order", "I'm not sure how to cancel my order", "I can not cancel my order"):
+        assert not is_negated_action(text), text
+
+    from backend.service import is_refund_status_request
+    for text in ("where is my refund", "Where is my order refund?", "refund status", "has my refund been processed"):
+        assert is_refund_status_request(text), text
+    for text in ("how do I request a refund", "what is the refund policy", "where is my order"):
+        assert not is_refund_status_request(text), text
+
+    class MisroutingPredictor(FakePredictor):
+        def predict(self, text):
+            intent = "cancel_order" if "cancel" in text else "place_order"
+            return {"predicted_intent": intent, "confidence": 0.9, "nearest_train_cosine": 0.7,
+                    "action": "guide", "model_version": self.model_version}
+
+    settings = Settings(root=ROOT, db_path=tmp_path / "fresh_demo.sqlite")
+    with TestClient(create_app(settings, predictor_factory=MisroutingPredictor)) as client:
+        session = client.post("/api/chat/start").json()["session_id"]
+        ask = lambda text: client.post("/api/chat/message", json={"session_id": session, "message_text": text}).json()
+        status = ask("where is my order")
+        assert (status["action_taken"], status["kb_reference"], status["decision_reason"], status["model_intent"]) == (
+            "guide", "KB-TRACK-ORDER", "order_status_rule", "place_order")
+        negated = ask("I don't want to cancel my order")
+        assert (negated["action_taken"], negated["kb_reference"], negated["decision_reason"]) == (
+            "clarify", "KB-CLARIFY", "negated_request")
+        assert ask("please cancel my order")["kb_reference"] == "KB-CANCEL-ORDER"
+        refund = ask("where is my refund")
+        assert (refund["kb_reference"], refund["decision_reason"]) == ("KB-TRACK-REFUND", "refund_status_rule")

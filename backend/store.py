@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import sqlite3
 import uuid
+from contextlib import contextmanager
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -20,18 +21,28 @@ class DemoStore:
         self.path.parent.mkdir(parents=True, exist_ok=True)
         self._initialize()
 
+    @contextmanager
     def _connect(self):
+        """Transaction that commits/rolls back and always closes the connection."""
         connection = sqlite3.connect(self.path, timeout=10)
-        connection.row_factory = sqlite3.Row
-        connection.execute("PRAGMA foreign_keys = ON")
-        connection.execute("PRAGMA journal_mode = WAL")
-        return connection
+        try:
+            connection.row_factory = sqlite3.Row
+            connection.execute("PRAGMA foreign_keys = ON")
+            with connection:
+                yield connection
+        finally:
+            connection.close()
 
     def _initialize(self):
         kb = json.loads(self.kb_path.read_text(encoding="utf-8"))
         entries = kb["intent_responses"]
         if len(entries) != 27 or len({entry["intent"] for entry in entries}) != 27:
             raise ValueError("Knowledge base must cover all 27 unique intents")
+        wal = sqlite3.connect(self.path, timeout=10)  # journal mode persists in the file
+        try:
+            wal.execute("PRAGMA journal_mode = WAL")
+        finally:
+            wal.close()
         with self._connect() as db:
             db.executescript("""
                 CREATE TABLE IF NOT EXISTS sessions (

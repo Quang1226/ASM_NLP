@@ -1,0 +1,15 @@
+{
+  "split": "train",
+  "rows": 16849,
+  "dimensions": 384,
+  "split_sha256": "23324901f6a6daae20751e4f45d97e267949fe7a59d5f4d6bafb73496101b6f4",
+  "model_id": "sentence-transformers/all-MiniLM-L6-v2",
+  "revision": "1110a243fdf4706b3f48f1d95db1a4f5529b4d41",
+  "license": "Apache-2.0",
+  "batch_size": 64,
+  "device": "cpu",
+  "normalized": true,
+  "encode_seconds": 15.992,
+  "file": "artifacts/g3/embeddings/train-8f3152cc757b8d47df54.npy",
+  "file_sha256": "417c8e996bc62a0a2468c595b0f7bcf2ad3a15620689e0f4ad2d84b5e2171c96"
+}

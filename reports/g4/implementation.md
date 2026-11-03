@@ -7,7 +7,7 @@
 - FastAPI loads the frozen G3 E5 bundle once at startup and verifies the classifier, embedding bank and bundle hashes. Requests follow `predict -> decide -> retrieve -> respond` using the local Demo Tech Store KB.
 - The SQLite database at `data/demo/demo_store.sqlite` is new and ignored by Git. It stores demo sessions, chat messages, explicitly submitted contacts, and editable knowledge entries. The old VNJ database is never imported.
 - The React storefront has a floating chat widget with launcher, open/close, minimize, quick questions, typing feedback, a new-chat control, a contact form, and a developer-only intent inspector. The admin workspace supports login, knowledge create/edit/delete, opt-in contact list, and protected chat history.
-- A missing model or KB leaves the API in an unavailable state. A missing active intent answer leads to `clarify`. Explicit DIY hardware-repair requests use `KB-REPAIR`. These G4 product rules do not change the frozen G3 test results.
+- A missing model or KB leaves the API in an unavailable state. A missing active intent answer leads to `clarify`. Explicit DIY hardware-repair requests use `KB-REPAIR`. After the final evaluation, three more rules were added in `backend/service.py`: a negated cancel/refund/change request becomes `clarify` (`decision_reason: negated_request`), and "where is/track my order/package/parcel" routes to `track_order` (`order_status_rule`), and "where is my refund" routes to `track_refund` (`refund_status_rule`). The raw model label stays in `model_intent`. These G4 product rules do not change the frozen G3 test results and are not part of them.
 - No actual order, refund, account operation, shipment lookup, review publication, or human-agent connection occurs.
 
 ## User decisions applied

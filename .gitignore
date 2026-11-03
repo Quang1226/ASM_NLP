@@ -24,3 +24,12 @@ data/processed/*
 data/nltk_data/
 artifacts/*
 !artifacts/.gitkeep
+# Frozen E5 runtime files (81 KB classifier, 26 MB train bank): committed so the demo
+# starts on any OS/CPU without re-deriving byte-identical artifacts.
+!artifacts/g3/
+artifacts/g3/*
+!artifacts/g3/E5_classifier.joblib
+!artifacts/g3/embeddings/
+artifacts/g3/embeddings/*
+!artifacts/g3/embeddings/train-8f3152cc757b8d47df54.npy
+!artifacts/g3/embeddings/train-8f3152cc757b8d47df54.json
