@@ -1,5 +1,7 @@
 # G5 item 7 — clean setup and package-content check
 
+> **Note added 28 November 2026.** This record describes the check run on 29 October 2026 and is kept as evidence for the reproducibility statement in the report (Section 8.2). Later changes: the test suite grew to 23 tests, which all passed on 28 November 2026; Docker packaging was added; the final PDF report and the demo video are complete; and the submitted snapshot is the Git tag `v1.0-submission`. The last paragraph below reflects the state on 29 October.
+
 **Checked:** 29 October 2026. **Workspace:** `NLP_ASM`. This check covers installation, tests, build, actual-model API behavior, and files Git would include. It does not freeze the final submission package.
 
 ## Execution results

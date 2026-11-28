@@ -222,5 +222,6 @@ The dataset and encoder revisions, split hashes, model bundle, scripts, and mach
 | Per-class scores and full confusion matrix | `reports/g3/E5_test_per_class.json`, `reports/g3/E5_test_confusion.csv` |
 | Representative errors | `reports/g3/E5_test_predictions.csv`, `reports/g3/challenge_final_predictions.csv` |
 | Demo behavior and KB approval | `reports/g4/implementation.md`, `reports/g5/kb_approval.md` |
+| Clean-environment and empty-clone reproduction | `reports/g5/submission_readiness_check.md` |
 
 **Submission note.** The assignment PDF describes a shared Google Drive folder. The later project plan records a Google Form with one file under 100 MB. The final route must follow the instructor's current LMS guidance.
