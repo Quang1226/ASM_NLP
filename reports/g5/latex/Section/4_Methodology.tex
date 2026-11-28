@@ -1,0 +1,49 @@
+\section{Methodology}
+\label{sec:method}
+
+\subsection{Text Processing}
+
+The sparse-feature pipelines apply three preprocessing techniques:
+\begin{enumerate}
+    \item \textbf{Text normalization.} Unicode NFKC, case folding, apostrophe handling, and whitespace cleanup reduce surface variation. Common negative contractions are expanded: \texttt{don't} becomes \texttt{do not}.
+    \item \textbf{Tokenization.} A regex tokenizer extracts words, numbers, and complete Bitext placeholders. For example, \texttt{\{\{Order Number\}\}} becomes \texttt{slot\_order\_number}.
+    \item \textbf{Lemmatization.} POS-aware WordNet lemmatization maps inflected words to their base forms. Negation words such as \texttt{not}, \texttt{no}, and \texttt{never} stay intact.
+\end{enumerate}
+Stop-word removal is omitted because short words can change intent.
+
+Each sparse model is a scikit-learn pipeline. The text processor runs before its vectorizer and classifier. The vectorizer learns its vocabulary from train only. TF-IDF also learns document frequencies from train only. Validation and test use the fitted transforms.
+
+E5 follows a different input path. It encodes the original instruction without the lemmatization above. The pinned \texttt{all-MiniLM-L6-v2} revision is \texttt{1110a243fdf4706b3f48f1d95db1a4f5529b4d41}. Its publisher lists Apache-2.0. The encoder produces normalized, 384-dimensional embeddings. Logistic Regression learns from the frozen train embeddings.
+
+\subsection{Experimental Models}
+
+\Cref{tab:models} lists the five experiments.
+
+\begin{table}[!htbp]
+    \centering
+    \caption{Experimental models and the regularization value selected on validation.}
+    \label{tab:models}
+    \begin{tabular}{@{}lllr@{}}
+        \toprule
+        Code & Representation & Classifier & Selected $C$ \\
+        \midrule
+        E1 & BoW & Logistic Regression & 10 \\
+        E2 & BoW & Linear SVM & 1 \\
+        E3 & TF-IDF & Logistic Regression & 10 \\
+        E4 & TF-IDF & Linear SVM & 1 \\
+        E5 & Frozen sentence embeddings & Logistic Regression & 10 \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+E1--E4 use word unigrams and bigrams, \texttt{min\_df=2}, and at most 50,000 features. Their fitted vocabularies each contain 3,714 features. Every experiment checks $C$ values 0.1, 1, and 10. The selection rule prioritizes validation macro-F1, then accuracy, then the smaller $C$ on a tie. E5 uses the same $C$ grid and the same train/validation split.
+
+Macro-F1 gives each intent equal weight. This matters because cleaning left some classes smaller than others. Accuracy and macro precision/recall provide additional views. Per-class reports and confusion matrices expose individual failures.
+
+\subsection{Decision Policy and Response Source}
+
+The final classifier predicts an intent and exposes \texttt{predict\_proba}. This score compares the trained intent classes. It is not a calibrated probability that a request belongs to the store's scope. The policy also checks maximum cosine similarity against normalized training embeddings. Its frozen thresholds are 0.396708 for scope similarity and 0.663174 for clarification probability.
+
+The policy was chosen on challenge \texttt{tuning}, with validation guards. It penalized missed scope boundaries more than rejected guide requests. The chosen thresholds yielded no validation scope refusals and a 0.020624 validation confidence-clarification rate. On tuning, all four ambiguous and all four out-of-scope cases reached their expected actions. Only four of thirteen expected guide requests did so. These counts show the policy's cost: it asks for clarification on some valid requests.
+
+The demo selects answer text from a separate store knowledge base (KB). It never treats Bitext's \texttt{response} field as store policy. All 27 intent answers and four fallback replies were approved by the student on 28 October 2026. The KB distinguishes real demo functions from simulated processes.

@@ -1,0 +1,27 @@
+\section{Evidence Map}
+\label{app:evidence}
+
+Every number in this report comes from a file in the repository. \Cref{tab:evidence} lists where each claim can be checked.
+
+\begin{table}[!htbp]
+    \centering
+    \caption{Project files that support each claim or figure.}
+    \label{tab:evidence}
+    \small
+    \begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{0.34\linewidth}>{\raggedright\arraybackslash}X@{}}
+        \toprule
+        Claim or figure & Project evidence \\
+        \midrule
+        Source revision, license, and SHA-256 & \texttt{data/source\_manifest.json} \\
+        Raw rows, categories, missing values, duplicates & \texttt{reports/data\_audit.json} \\
+        Split counts and excluded near-duplicates & \texttt{reports/split\_report.json}, \texttt{reports/split\_similarity.json} \\
+        Challenge authorship, review, and partitions & \texttt{data/challenge/challenge\_manifest.json}, \texttt{reports/challenge\_audit.json} \\
+        E1--E4 setup, metrics, and ablation & \texttt{reports/g2/methodology.md}, \texttt{reports/g2/best\_by\_experiment.json}, \texttt{reports/g2/ablation.json} \\
+        E5 validation and frozen policy & \texttt{reports/g3/e5\_validation.json}, \texttt{reports/g3/frozen\_bundle.json} \\
+        Test metrics, challenge actions, latency & \texttt{reports/g3/final\_evaluation.json} \\
+        Per-class scores and full confusion matrix & \texttt{reports/g3/E5\_test\_per\_class.json}, \texttt{reports/g3/E5\_test\_confusion.csv} \\
+        Representative errors & \texttt{reports/g3/E5\_test\_predictions.csv}, \texttt{reports/g3/challenge\_final\_predictions.csv} \\
+        Demo behavior and KB approval & \texttt{reports/g4/implementation.md}, \texttt{reports/g5/kb\_approval.md} \\
+        \bottomrule
+    \end{tabularx}
+\end{table}

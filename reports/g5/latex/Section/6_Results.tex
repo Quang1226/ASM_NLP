@@ -1,0 +1,85 @@
+\section{Results}
+\label{sec:results}
+
+\subsection{Held-out Bitext Test}
+
+E5 makes 3,406 correct predictions and 41 errors across 3,447 test requests. Accuracy is 0.988106. Macro precision is 0.987943; macro recall is 0.984357; macro-F1 is 0.985686. The difference between accuracy and macro recall matters: errors are concentrated in a few intents.
+
+\Cref{tab:perclass} lists every class. Precision, recall, and F1 are rounded to three decimals; support is exact. The machine-readable report retains full precision.
+
+\begin{table}[!htbp]
+    \centering
+    \caption{Per-class E5 results on the held-out Bitext test set (3,447 requests).}
+    \label{tab:perclass}
+    \begin{tabular}{@{}lrrrr@{}}
+        \toprule
+        Intent & Support & Precision & Recall & F1 \\
+        \midrule
+        \texttt{cancel\_order} & 63 & 0.981 & 0.810 & 0.887 \\
+        \texttt{change\_order} & 119 & 0.885 & 0.975 & 0.928 \\
+        \texttt{change\_shipping\_address} & 137 & 0.986 & 0.993 & 0.989 \\
+        \texttt{check\_cancellation\_fee} & 130 & 1.000 & 1.000 & 1.000 \\
+        \texttt{check\_invoice} & 131 & 1.000 & 0.977 & 0.988 \\
+        \texttt{check\_payment\_methods} & 139 & 1.000 & 1.000 & 1.000 \\
+        \texttt{check\_refund\_policy} & 136 & 1.000 & 0.963 & 0.981 \\
+        \texttt{complaint} & 139 & 1.000 & 1.000 & 1.000 \\
+        \texttt{contact\_customer\_service} & 139 & 1.000 & 0.986 & 0.993 \\
+        \texttt{contact\_human\_agent} & 139 & 0.979 & 1.000 & 0.989 \\
+        \texttt{create\_account} & 124 & 0.984 & 0.984 & 0.984 \\
+        \texttt{delete\_account} & 132 & 1.000 & 1.000 & 1.000 \\
+        \texttt{delivery\_options} & 94 & 0.989 & 1.000 & 0.995 \\
+        \texttt{delivery\_period} & 144 & 0.980 & 1.000 & 0.990 \\
+        \texttt{edit\_account} & 110 & 0.991 & 1.000 & 0.995 \\
+        \texttt{get\_invoice} & 127 & 0.977 & 0.992 & 0.984 \\
+        \texttt{get\_refund} & 133 & 0.971 & 1.000 & 0.985 \\
+        \texttt{newsletter\_subscription} & 133 & 0.993 & 1.000 & 0.996 \\
+        \texttt{payment\_issue} & 147 & 1.000 & 1.000 & 1.000 \\
+        \texttt{place\_order} & 141 & 0.986 & 1.000 & 0.993 \\
+        \texttt{recover\_password} & 143 & 1.000 & 1.000 & 1.000 \\
+        \texttt{registration\_problems} & 145 & 0.993 & 0.979 & 0.986 \\
+        \texttt{review} & 146 & 1.000 & 1.000 & 1.000 \\
+        \texttt{set\_up\_shipping\_address} & 139 & 1.000 & 0.986 & 0.993 \\
+        \texttt{switch\_account} & 110 & 1.000 & 0.991 & 0.995 \\
+        \texttt{track\_order} & 105 & 1.000 & 0.943 & 0.971 \\
+        \texttt{track\_refund} & 102 & 0.981 & 1.000 & 0.990 \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\Cref{fig:confusion} shows the full 27-by-27 confusion matrix. Its source table is \texttt{reports/g3/E5\_test\_confusion.csv}. The largest off-diagonal cell is \texttt{cancel\_order} predicted as \texttt{change\_order} 12 times. \texttt{check\_refund\_policy} becomes \texttt{get\_refund} four times. \texttt{check\_invoice} becomes \texttt{get\_invoice} three times. \texttt{track\_order} becomes \texttt{change\_order} and \texttt{delivery\_period} three times each.
+
+\begin{figure}[!htbp]
+    \centering
+    \includegraphics[width=\linewidth]{figures/E5_test_confusion.png}
+    \caption{E5 confusion matrix on the held-out Bitext test set. Rows are true labels; columns are predictions. Cell labels show counts; color intensity is scaled within each true class.}
+    \label{fig:confusion}
+\end{figure}
+
+\subsection{Challenge-Final Actions}
+
+The final challenge partition has 22 requests. The intent is correct for 11 of 14 in-scope requests. The selected action is correct for 13 of 22 requests (\Cref{tab:challenge}).
+
+\begin{table}[H]
+    \centering
+    \caption{Correct actions on the challenge-final partition, by expected action.}
+    \label{tab:challenge}
+    \begin{tabular}{@{}lrr@{}}
+        \toprule
+        Expected action & Correct & Total \\
+        \midrule
+        Guide & 8 & 14 \\
+        Clarify & 2 & 4 \\
+        Scope boundary & 3 & 4 \\
+        \midrule
+        All & 13 & 22 \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+Six of fourteen valid guide requests were clarified. Two of four ambiguous requests received a guide action. One of four out-of-scope requests was clarified instead of receiving the scope boundary. The sample is too small to estimate deployment performance. Its final partition was not fully blind, as \Cref{sec:errors} explains.
+
+\subsection{Runtime and Demo Checks}
+
+Latency was measured on an Apple Silicon CPU, with \texttt{OPENBLAS\_NUM\_THREADS=4}. The run used five warm-up requests and 50 measured, single-message validation requests. Median latency was 8.382~ms; p95 was 9.500~ms. The timed path includes encoding, classification, full-train cosine search, and action selection. Model load took 0.449 seconds separately. The classifier file is 81,519 bytes. The float32 train embedding bank is 25,880,192 bytes; encoder weights add about 91~MB locally.
+
+The local FastAPI and React demo loads the frozen bundle. Its path is \textit{predict} $\rightarrow$ \textit{decide} $\rightarrow$ \textit{retrieve} $\rightarrow$ \textit{respond}. It serves guide, clarify, scope-boundary, and handoff flows from the reviewed KB. It stores demo sessions in a fresh local SQLite database. Admin endpoints require authentication. The demo checks covered missing model or KB, explicit contact consent, knowledge editing, and a real-model API smoke run. All 23 project tests, including the product-rule tests described in \Cref{sec:errors}, passed on 28 November 2026. A production frontend build also succeeded.

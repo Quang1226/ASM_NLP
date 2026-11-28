@@ -1,0 +1,10 @@
+\section{Introduction}
+\label{sec:intro}
+
+This project classifies English customer requests into 27 support intents. A local chatbot then maps the predicted intent to a reviewed store answer. The store, Demo Tech Store, is simulated. It has no live order, payment, account, or agent system.
+
+The main question is whether a fixed sentence embedding improves intent classification over word-count features. The study compares Bag-of-Words (BoW), TF-IDF, and a frozen sentence encoder. Logistic Regression and Linear SVM provide the supervised classifiers. Macro-F1 on validation selects the final model. One held-out Bitext test evaluation checks the selected model.
+
+A second question concerns safe chatbot behavior. A high intent score may still accompany an unclear or out-of-scope request. The demo therefore separates intent prediction from response selection. It can guide, ask for clarification, state a scope boundary, or suggest human support. These actions are evaluated on a small, separate challenge set.
+
+The contributions are concrete: a versioned dataset split, five controlled experiments, a frozen model bundle, and an offline demo. The report also records errors and known limits. High scores on synthetic customer-support text do not establish production reliability.

@@ -20,7 +20,7 @@ Bốn câu hỏi dưới đây đã được thử với model G3 và KB hiện 
 
    ```bash
    cd frontend
-   npm run dev -- --host 127.0.0.1
+   npm run dev
    ```
 
 4. Kiểm tra `http://127.0.0.1:8080/api/health` trả `ready: true`. Mở `http://127.0.0.1:5173/` để quay cửa hàng. Mở `/admin` trong tab riêng và đăng nhập **trước khi bấm Record**.

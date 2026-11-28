@@ -1,0 +1,8 @@
+\section{Related Work}
+\label{sec:related}
+
+BoW represents each request through token counts. TF-IDF downweights terms that appear across many documents. Both create sparse word features; neither directly models the meaning of an entire sentence. The project uses scikit-learn's \texttt{CountVectorizer}, \texttt{TfidfVectorizer}, and \texttt{Pipeline} for these baselines~\cite{sklearn_text}. A pipeline fits its vocabulary and IDF inside the training stage.
+
+Sentence-BERT introduced sentence representations designed for semantic comparison~\cite{reimers2019sbert}. This project uses the pretrained \texttt{all-MiniLM-L6-v2} Sentence Transformer as a fixed encoder~\cite{minilm_card}. It produces a 384-dimensional vector for each request. A separate Logistic Regression model learns the 27 labels. The encoder is not fine-tuned on Bitext.
+
+The comparison asks a narrower question than general semantic search. It measures supervised intent classification on one Bitext split. The same split and macro-F1 metric support comparison, while the different representations remain distinct pipelines. The challenge set probes behavior that ordinary in-scope test accuracy cannot measure.

@@ -1,0 +1,51 @@
+\section{Experiments}
+\label{sec:experiments}
+
+\subsection{Validation Comparison}
+
+All five experiments use the frozen split. E1--E4 compare two representations under two classifiers. A fixed-$C=1$ comparison helps separate those factors from hyperparameter choice. E5 tests whether fixed sentence embeddings improve macro-F1. \Cref{tab:validation} reports the validation results.
+
+\begin{table}[!htbp]
+    \centering
+    \caption{Validation results of the five experiments (3,491 requests). Best values in bold.}
+    \label{tab:validation}
+    \begin{tabular}{@{}lrrrr@{}}
+        \toprule
+        Model & Accuracy & Macro precision & Macro recall & Macro-F1 \\
+        \midrule
+        E1 & 0.982240 & 0.980942 & 0.980587 & 0.980507 \\
+        E2 & 0.983959 & 0.983620 & 0.982410 & 0.982836 \\
+        E3 & 0.985677 & 0.986088 & 0.983639 & 0.984594 \\
+        E4 & 0.985391 & 0.985784 & 0.983832 & 0.984585 \\
+        E5 & \textbf{0.990261} & \textbf{0.989783} & \textbf{0.990112} & \textbf{0.989829} \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+E3 and E4 differ by only 0.000009 macro-F1. This split does not support a meaningful superiority claim between them. E5 exceeds E3 by 0.005235 macro-F1 on validation. The project selected E5 before opening the Bitext test set.
+
+\subsection{Preprocessing Ablation}
+
+The ablation holds E3 and $C=10$ fixed and removes one preprocessing step at a time (\Cref{tab:ablation}).
+
+\begin{table}[!htbp]
+    \centering
+    \caption{One-factor preprocessing ablation on E3 ($C=10$), validation macro-F1.}
+    \label{tab:ablation}
+    \begin{tabular}{@{}lr@{}}
+        \toprule
+        Variant & Macro-F1 \\
+        \midrule
+        Full pipeline (E3) & 0.984594 \\
+        Without normalization & 0.985008 \\
+        Without lemmatization & 0.982922 \\
+        Whitespace split instead of regex tokenizer & 0.980763 \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+Removing normalization raises macro-F1 slightly, from 0.984594 to 0.985008 (+0.000414; accuracy 0.985677 to 0.985964). The ablation therefore gives no evidence that normalization improves validation performance. With one split, one seed and no variance estimate, a difference this small supports neither a gain nor a loss. Normalization stays in the pipeline as a pre-specified design choice: it expands contractions such as \texttt{can't} to \texttt{can not}, so negation reaches the tokenizer in one form. Replacing the regex tokenizer with whitespace splitting lowers macro-F1 to 0.980763. Removing lemmatization lowers it to 0.982922. These are one-split observations, not universal effects. The tokenizer change has the largest observed drop.
+
+\subsection{Freeze and Final Evaluation Protocol}
+
+The E5 classifier, encoder revision, train embedding bank, split hashes, and decision thresholds were frozen together. The bundle SHA-256 is \texttt{fb3a88dfbbed4f90ce004f1c5b07470da28ea6ef9df8ab47c60f6978fb1bc17e}. The project then ran one Bitext test evaluation and one challenge-final evaluation. Neither result selected or retuned the bundle.

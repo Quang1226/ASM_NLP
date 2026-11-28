@@ -1,0 +1,101 @@
+% Build: latexmk -pdf main.tex
+\documentclass[twoside]{hcmut-report}
+% The template's codespace package (minted) is omitted: this report has no code listings
+\usepackage{xcolor}
+
+% Encodings
+\usepackage{gensymb,textcomp}
+\usepackage[protrusion=false]{microtype}
+\usepackage[T1,T5]{fontenc}
+
+% Math and tables
+\usepackage{amsmath,amssymb,booktabs,array}
+\usepackage{longtable,multicol,multirow,siunitx,tabularx}
+
+% Lists
+\usepackage{enumitem}
+
+% Graphics
+\usepackage{caption,float}
+\usepackage[export]{adjustbox}
+
+% References: use \Cref{} instead of \ref{}
+\usepackage[nameinlink]{cleveref}
+
+% Never split words with a hyphen at the end of a line
+\hyphenpenalty=10000
+\exhyphenpenalty=10000
+\sloppy
+\setlength{\emergencystretch}{3em}
+
+% Floats never drift past the start of the next section or subsection
+\usepackage[section]{placeins}
+\makeatletter
+\AtBeginDocument{%
+  \expandafter\renewcommand\expandafter\subsection\expandafter{%
+    \expandafter\@fb@secFB\subsection}}
+\makeatother
+
+% Let figures share pages with text
+\renewcommand{\topfraction}{0.9}
+\renewcommand{\bottomfraction}{0.8}
+\renewcommand{\textfraction}{0.07}
+\renewcommand{\floatpagefraction}{0.85}
+\setcounter{topnumber}{3}
+\setcounter{totalnumber}{5}
+
+% Tables are single-spaced in a smaller font (body text keeps 1.5 spacing)
+\AddToHook{env/table/begin}{\setstretch{1}\small}
+\AddToHook{env/longtable/begin}{\setstretch{1}\small}
+
+% Project links (edit here)
+\newcommand{\repourl}{https://github.com/Quang1226/ASM_NLP}
+\newcommand{\submissiontag}{v1.0-submission}
+\newcommand{\demovideo}{\textcolor{red}{\textbf{[DEMO VIDEO LINK]}}}
+
+% =============================================================================
+% REPORT FIELDS
+% =============================================================================
+
+\coursename{Natural Language Processing}
+\reporttype{Course Project Report}
+\title{Intent Classification for a Simulated Customer Support Chatbot}
+\advisor{Trương Vĩnh Lân}
+\stuname{%
+  & Phạm Duy Quang & 2352975 & 100\% \\
+}
+
+% =============================================================================
+
+\setcounter{secnumdepth}{3}
+\setcounter{tocdepth}{2}
+
+\begin{document}
+\coverpage%
+
+\input{Section/0_Abstract}
+\clearpage
+
+\tableofcontents
+\clearpage
+
+\input{Section/1_Introduction}
+\input{Section/2_RelatedWork}
+\input{Section/3_Dataset}
+\input{Section/4_Methodology}
+\input{Section/5_Experiments}
+\input{Section/6_Results}
+\input{Section/7_ErrorAnalysis}
+\input{Section/8_Conclusion}
+
+\clearpage
+\phantomsection
+\addcontentsline{toc}{section}{References}
+\bibliographystyle{unsrtnat}
+\bibliography{references}
+
+\clearpage
+\appendix
+\input{Section/Appendix}
+
+\end{document}

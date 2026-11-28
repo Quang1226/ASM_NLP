@@ -4,7 +4,7 @@ NLP course project: compare text representations and trained intent classifiers,
 
 ## Current status
 
-Gates G1–G4 are complete. E5 is the frozen intent model. The local API, storefront, chat widget, and admin workspace are implemented. G5 report and submission packaging are in progress.
+Gates G1–G4 are complete. E5 is the frozen intent model. The local API, storefront, chat widget, and admin workspace are implemented. The G5 report is final; the submitted source snapshot is the Git tag `v1.0-submission`.
 
 ## Run the demo (macOS and Windows)
 

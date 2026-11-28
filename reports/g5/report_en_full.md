@@ -2,8 +2,8 @@
 
 **Course:** Natural Language Processing, Semester I 2026–2027  
 **Project type:** Individual project  
-**Student name and ID:** To be inserted by the student before submission  
-**Report status:** Draft based on frozen G1–G4 evidence; final PDF and submission links pending
+**Student:** Phạm Duy Quang — 2352975  
+**Report date:** 28 November 2026 (based on frozen G1–G4 evidence)
 
 ## 1. Introduction
 
@@ -171,7 +171,7 @@ Six of fourteen valid guide requests were clarified. Two of four ambiguous reque
 
 Latency was measured on an Apple Silicon CPU, with `OPENBLAS_NUM_THREADS=4`. The run used five warm-up requests and 50 measured, single-message validation requests. Median latency was 8.382 ms; p95 was 9.500 ms. The timed path includes encoding, classification, full-train cosine search, and action selection. Model load took 0.449 seconds separately. The classifier file is 81,519 bytes. The float32 train embedding bank is 25,880,192 bytes; encoder weights add about 91 MB locally.
 
-The local FastAPI and React demo loads the frozen G3 bundle. Its path is `predict -> decide -> retrieve -> respond`. It serves guide, clarify, scope-boundary, and handoff flows from the reviewed KB. It stores demo sessions in a fresh local SQLite database. Admin endpoints require authentication. The G4 checks covered missing model or KB, explicit contact consent, knowledge editing, and a real-model API smoke run. All 17 project tests passed at the KB-approval handoff. A production frontend build also succeeded.
+The local FastAPI and React demo loads the frozen G3 bundle. Its path is `predict -> decide -> retrieve -> respond`. It serves guide, clarify, scope-boundary, and handoff flows from the reviewed KB. It stores demo sessions in a fresh local SQLite database. Admin endpoints require authentication. The G4 checks covered missing model or KB, explicit contact consent, knowledge editing, and a real-model API smoke run. All 23 project tests, including the product-rule tests described in Section 7, passed on 28 November 2026. A production frontend build also succeeded.
 
 ## 7. Error Analysis
 
@@ -195,11 +195,11 @@ The challenge result changes the practical conclusion. Only 13 of 22 final actio
 
 ### Reproducibility and contribution
 
-The dataset and encoder revisions, split hashes, model bundle, scripts, and machine-readable results are stored with the project. A fresh Python environment passed installation and tests. A temporary empty clone reproduced the split hashes, E1–E5 validation scores, E5 classifier hash, and training-embedding hash. Its restored model served a local API chat. The held-out test and challenge-final reports were not rerun. The demo can also be started with `docker compose up --build`, which serves the API and the built frontend on one local port (see `docs/RUN_GUIDE.md`). The container used CPU-only PyTorch 2.14.1 instead of 2.11.0; on 29 probe questions its actions, intents and KB references matched the original environment and its probabilities differed by at most 1e-6. This check was done on one Apple Silicon machine only and was not run on Windows. The source snapshot for this report is [commit 06ecef9](https://github.com/Quang1226/ASM_NLP/commit/06ecef9). Add the demo-video link after recording and hosting.
+The dataset and encoder revisions, split hashes, model bundle, scripts, and machine-readable results are stored with the project. A fresh Python environment passed installation and tests. A temporary empty clone reproduced the split hashes, E1–E5 validation scores, E5 classifier hash, and training-embedding hash. Its restored model served a local API chat. The held-out test and challenge-final reports were not rerun. The demo can also be started with `docker compose up --build`, which serves the API and the built frontend on one local port (see `docs/RUN_GUIDE.md`). The container used CPU-only PyTorch 2.14.1 instead of 2.11.0; on 29 probe questions its actions, intents and KB references matched the original environment and its probabilities differed by at most 1e-6. This check was done on one Apple Silicon machine only and was not run on Windows. The source snapshot for this report is the Git tag [`v1.0-submission`](https://github.com/Quang1226/ASM_NLP/tree/v1.0-submission) of <https://github.com/Quang1226/ASM_NLP>. Demo video: DEMO_VIDEO_LINK.
 
 | Member | Student ID | Work | Contribution |
 | --- | --- | --- | ---: |
-| Student name to insert | Student ID to insert | Data audit, preprocessing, experiments, evaluation, demo, report | 100% |
+| Phạm Duy Quang | 2352975 | Data audit, preprocessing, experiments, evaluation, demo, report | 100% |
 
 ### References
 
