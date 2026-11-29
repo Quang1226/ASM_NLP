@@ -3,9 +3,9 @@
 
 \subsection{Summary of Findings}
 
-On the frozen validation split, E5 reaches 0.989829 macro-F1 and exceeds the four sparse-feature models. The selected model reaches 0.985686 macro-F1 on held-out Bitext test. These results answer the internal classification question for this dataset.
+On the frozen validation split, E5 reaches 0.989829 macro-F1 and outperforms the four sparse-feature models, and on the held-out Bitext test set the selected model reaches 0.985686 macro-F1. These results answer the internal classification question for this dataset.
 
-The challenge result changes the practical conclusion. Only 13 of 22 final actions match the expected action. Negation, ambiguous requests, and scope decisions still produce errors. The local demo therefore keeps clarification and scope-boundary responses visible. Future work needs a larger, human-reviewed challenge set and real customer wording before any operational claim. It should measure calibration and decision costs without using the current test or challenge final for retuning.
+The challenge result changes the practical conclusion. Only 13 of 22 final actions match the expected action, and negation, ambiguous requests and scope decisions still produce errors, which is why the local demo keeps clarification and scope-boundary responses visible. Before any operational claim, future work needs a larger, human-reviewed challenge set and real customer wording, and it should measure calibration and decision costs without using the current test set or challenge final for retuning.
 
 \subsection{Source Code, Demo, and Reproducibility}
 
@@ -15,13 +15,13 @@ The challenge result changes the practical conclusion. Only 13 of 22 final actio
     \item \textbf{Run guide:} \texttt{README.md} and \texttt{docs/RUN\_GUIDE.md} in the repository.
 \end{itemize}
 
-The dataset and encoder revisions, split hashes, model bundle, scripts, and machine-readable results are stored with the project. A fresh Python environment passed installation and tests. A temporary empty clone reproduced the split hashes, E1--E5 validation scores, E5 classifier hash, and training-embedding hash. Its restored model served a local API chat. The held-out test and challenge-final reports were not rerun.
+The dataset and encoder revisions, split hashes, model bundle, scripts and machine-readable results are all stored with the project. A fresh Python environment passed installation and tests, and a temporary empty clone reproduced the split hashes, the E1--E5 validation scores, the E5 classifier hash and the training-embedding hash before its restored model served a local API chat. The held-out test and challenge-final reports were not rerun.
 
-The demo can also be started with \texttt{docker compose up --build}, which serves the API and the built frontend on one local port. The container used CPU-only PyTorch 2.14.1 instead of 2.11.0; on 29 probe questions its actions, intents and KB references matched the original environment and its probabilities differed by at most $10^{-6}$. This check was done on one Apple Silicon machine only and was not run on Windows.
+The demo can also be started with \texttt{docker compose up --build}, which serves the API and the built frontend on one local port. Inside the container, CPU-only PyTorch 2.14.1 replaced version 2.11.0; on 29 probe questions the actions, intents and KB references still matched the original environment, and the probabilities differed by at most $10^{-6}$. This check ran on one Apple Silicon machine only and was not repeated on Windows.
 
 \subsection{Task Allocation}
 
-This is an individual project. \Cref{tab:allocation} lists the work and contribution.
+This is an individual project, and \Cref{tab:allocation} lists the work and contribution.
 
 \begin{table}[H]
     \centering

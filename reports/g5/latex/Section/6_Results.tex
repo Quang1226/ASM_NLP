@@ -3,9 +3,9 @@
 
 \subsection{Held-out Bitext Test}
 
-E5 makes 3,406 correct predictions and 41 errors across 3,447 test requests. Accuracy is 0.988106. Macro precision is 0.987943; macro recall is 0.984357; macro-F1 is 0.985686. The difference between accuracy and macro recall matters: errors are concentrated in a few intents.
+E5 makes 3,406 correct predictions and 41 errors across 3,447 test requests, which gives an accuracy of 0.988106, a macro precision of 0.987943, a macro recall of 0.984357 and a macro-F1 of 0.985686. The gap between accuracy and macro recall matters, because it shows that the errors are concentrated in a few intents.
 
-\Cref{tab:perclass} lists every class. Precision, recall, and F1 are rounded to three decimals; support is exact. The machine-readable report retains full precision.
+\Cref{tab:perclass} lists every class, with precision, recall and F1 rounded to three decimals and support given exactly, while the machine-readable report keeps full precision.
 
 \begin{table}[!htbp]
     \centering
@@ -46,7 +46,7 @@ E5 makes 3,406 correct predictions and 41 errors across 3,447 test requests. Acc
     \end{tabular}
 \end{table}
 
-\Cref{fig:confusion} shows the full 27-by-27 confusion matrix. Its source table is \texttt{reports/g3/E5\_test\_confusion.csv}. The largest off-diagonal cell is \texttt{cancel\_order} predicted as \texttt{change\_order} 12 times. \texttt{check\_refund\_policy} becomes \texttt{get\_refund} four times. \texttt{check\_invoice} becomes \texttt{get\_invoice} three times. \texttt{track\_order} becomes \texttt{change\_order} and \texttt{delivery\_period} three times each.
+\Cref{fig:confusion} shows the full 27-by-27 confusion matrix, whose source table is \texttt{reports/g3/E5\_test\_confusion.csv}. Its largest off-diagonal cell is \texttt{cancel\_order} predicted as \texttt{change\_order}, 12 times. Smaller groups follow: \texttt{check\_refund\_policy} becomes \texttt{get\_refund} four times, \texttt{check\_invoice} becomes \texttt{get\_invoice} three times, and \texttt{track\_order} becomes \texttt{change\_order} and \texttt{delivery\_period} three times each.
 
 \begin{figure}[!htbp]
     \centering
@@ -57,7 +57,7 @@ E5 makes 3,406 correct predictions and 41 errors across 3,447 test requests. Acc
 
 \subsection{Challenge-Final Actions}
 
-The final challenge partition has 22 requests. The intent is correct for 11 of 14 in-scope requests. The selected action is correct for 13 of 22 requests (\Cref{tab:challenge}).
+Of the 22 requests in the final challenge partition, the intent is correct for 11 of 14 in-scope requests, and the selected action is correct for 13 of 22 (\Cref{tab:challenge}).
 
 \begin{table}[H]
     \centering
@@ -76,10 +76,10 @@ The final challenge partition has 22 requests. The intent is correct for 11 of 1
     \end{tabular}
 \end{table}
 
-Six of fourteen valid guide requests were clarified. Two of four ambiguous requests received a guide action. One of four out-of-scope requests was clarified instead of receiving the scope boundary. The sample is too small to estimate deployment performance. Its final partition was not fully blind, as \Cref{sec:errors} explains.
+Six of fourteen valid guide requests were clarified, two of four ambiguous requests received a guide action, and one of four out-of-scope requests was clarified instead of receiving the scope boundary. The sample is too small to estimate deployment performance, and, as \Cref{sec:errors} explains, its final partition was not fully blind either.
 
 \subsection{Runtime and Demo Checks}
 
-Latency was measured on an Apple Silicon CPU, with \texttt{OPENBLAS\_NUM\_THREADS=4}. The run used five warm-up requests and 50 measured, single-message validation requests. Median latency was 8.382~ms; p95 was 9.500~ms. The timed path includes encoding, classification, full-train cosine search, and action selection. Model load took 0.449 seconds separately. The classifier file is 81,519 bytes. The float32 train embedding bank is 25,880,192 bytes; encoder weights add about 91~MB locally.
+Latency was measured on an Apple Silicon CPU with \texttt{OPENBLAS\_NUM\_THREADS=4}, using five warm-up requests followed by 50 measured single-message validation requests. Median latency was 8.382~ms and p95 was 9.500~ms for a timed path that covers encoding, classification, full-train cosine search and action selection. Loading the model took 0.449 seconds and was measured separately. The classifier file is 81,519 bytes and the float32 training embedding bank is 25,880,192 bytes, while the encoder weights add about 91~MB locally.
 
-The local FastAPI and React demo loads the frozen bundle. Its path is \textit{predict} $\rightarrow$ \textit{decide} $\rightarrow$ \textit{retrieve} $\rightarrow$ \textit{respond}. It serves guide, clarify, scope-boundary, and handoff flows from the reviewed KB. It stores demo sessions in a fresh local SQLite database. Admin endpoints require authentication. The demo checks covered missing model or KB, explicit contact consent, knowledge editing, and a real-model API smoke run. All 23 project tests, including the product-rule tests described in \Cref{sec:errors}, passed on 28 November 2026. A production frontend build also succeeded.
+The local FastAPI and React demo loads the frozen bundle and follows the path \textit{predict} $\rightarrow$ \textit{decide} $\rightarrow$ \textit{retrieve} $\rightarrow$ \textit{respond}. It serves guide, clarify, scope-boundary and handoff flows from the reviewed KB, stores demo sessions in a fresh local SQLite database and requires authentication for admin endpoints. The demo checks covered a missing model or KB, explicit contact consent, knowledge editing and a real-model API smoke run. All 23 project tests, including the product-rule tests described in \Cref{sec:errors}, passed on 28 November 2026, and a production frontend build also succeeded.

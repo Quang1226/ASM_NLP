@@ -1,10 +1,10 @@
 \section{Introduction}
 \label{sec:intro}
 
-This project classifies English customer requests into 27 support intents. A local chatbot then maps the predicted intent to a reviewed store answer. The store, Demo Tech Store, is simulated. It has no live order, payment, account, or agent system.
+This project classifies English customer requests into 27 support intents, and a local chatbot then maps each predicted intent to a reviewed answer from the store's knowledge base. The store, Demo Tech Store, is simulated, with no live order, payment, account or agent system behind it.
 
-The main question is whether a fixed sentence embedding improves intent classification over word-count features. The study compares Bag-of-Words (BoW), TF-IDF, and a frozen sentence encoder. Logistic Regression and Linear SVM provide the supervised classifiers. Macro-F1 on validation selects the final model. One held-out Bitext test evaluation checks the selected model.
+The main research question is whether a fixed sentence embedding classifies intents better than word-count features do. To answer it, the study compares Bag-of-Words (BoW), TF-IDF and a frozen sentence encoder, with Logistic Regression and Linear SVM as the supervised classifiers. Validation macro-F1 decides which model is kept, and a single evaluation on the held-out Bitext test set then checks that choice.
 
-A second question concerns safe chatbot behavior. A high intent score may still accompany an unclear or out-of-scope request. The demo therefore separates intent prediction from response selection. It can guide, ask for clarification, state a scope boundary, or suggest human support. These actions are evaluated on a small, separate challenge set.
+A second question concerns how the chatbot should behave when a request is uncertain. A high intent score can still come with an unclear or out-of-scope request, which is why the demo keeps intent prediction separate from response selection. Depending on the request, it can guide the customer, ask for clarification, state a scope boundary or suggest human support, and a small, separate challenge set evaluates these actions.
 
-The contributions are concrete: a versioned dataset split, five controlled experiments, a frozen model bundle, and an offline demo. The report also records errors and known limits. High scores on synthetic customer-support text do not establish production reliability.
+The concrete outputs are a versioned dataset split, five controlled experiments, a frozen model bundle and an offline demo, together with a record of errors and known limits. High scores on synthetic customer-support text do not establish production reliability.

@@ -3,27 +3,27 @@
 
 \subsection{Errors on the Bitext Test Set}
 
-The largest Bitext test error group mixes cancellation with order changes. Twelve \texttt{cancel\_order} requests become \texttt{change\_order}. The \texttt{cancel\_order} recall is 0.810, despite 0.988 overall accuracy. Its smaller retained training set may contribute, but this experiment does not isolate that cause.
+The largest error group in the Bitext test set mixes up cancellation and order changes: twelve \texttt{cancel\_order} requests are predicted as \texttt{change\_order}. This pulls \texttt{cancel\_order} recall down to 0.810 despite 0.988 overall accuracy. Its smaller retained training set may contribute, but this experiment does not isolate that cause.
 
-Several errors reflect nearby business meanings. A request about refund policy can look like a request to obtain a refund. An invoice check can look like an invoice retrieval request. Short misspellings also reduce lexical clarity. The saved test predictions contain examples such as \texttt{trackorder \{\{Order Number\}\}}, predicted as \texttt{change\_order}.
+Several other errors reflect nearby business meanings. A question about refund policy can resemble a request to obtain a refund, and an invoice check can resemble an invoice retrieval request. Short misspellings reduce lexical clarity as well, as in the saved test prediction for \texttt{trackorder \{\{Order Number\}\}}, which the model labels \texttt{change\_order}.
 
 \subsection{Errors on the Challenge Set}
 
-The challenge cases expose different failures. Case F03 says the customer is \emph{not} trying to cancel, yet the classifier predicts \texttt{cancel\_order} with high confidence. A guide action would then retrieve the wrong KB answer. Cases F14 and F15 show that a high class score can still accompany an ambiguous request. Thresholds alone do not solve these language errors.
+The challenge cases expose a different kind of failure. In case F03 the customer says they are \emph{not} trying to cancel, yet the classifier predicts \texttt{cancel\_order} with high confidence, so a guide action would retrieve the wrong KB answer. Cases F14 and F15 show that a high class score can still accompany an ambiguous request. Thresholds alone do not solve these language errors.
 
 \subsection{Validity Limits}
 
-There are five material validity limits:
+Five material limits affect the validity of these results:
 \begin{enumerate}
     \item Bitext is hybrid synthetic and repeats templates.
-    \item The 0.90 near-duplicate check covers string similarity, not all meaning-level overlap.
-    \item Challenge final has only 22 cases.
-    \item Its rows appeared during initial schema inspection before model freeze. Selection code did not use those rows, but the final challenge result is \textbf{not fully blind}. The Bitext test split was not inspected before freeze. The report keeps these two evidence levels separate.
-    \item Every model searched only the three-value grid $C \in \{0.1, 1, 10\}$. E1, E3 and E5 each selected the largest value, 10, while E2 and E4 selected 1. The best $C$ for those three models may therefore lie outside the grid. A wider search could change the 0.005235 macro-F1 gap between E5 and E3, and the study did not test that.
+    \item The 0.90 near-duplicate check covers string similarity, not every overlap in meaning.
+    \item Challenge final contains only 22 cases.
+    \item Its rows appeared during initial schema inspection, before the model was frozen, and although selection code did not use those rows, the final challenge result is \textbf{not fully blind}. The Bitext test split, by contrast, was not inspected before the freeze, and the report keeps these two levels of evidence separate.
+    \item Every model searched only the three-value grid $C \in \{0.1, 1, 10\}$, and while E2 and E4 selected 1, E1, E3 and E5 each selected the largest value, 10, so the best $C$ for those three models may lie outside the grid. A wider search could change the 0.005235 macro-F1 gap between E5 and E3, and the study did not test that.
 \end{enumerate}
 
 \subsection{Rules Added to the Demo}
 
-The demo applies four rule-based product rules after the frozen policy: a hardware self-repair boundary; a guard that turns a negated cancel, refund, return, delete, exchange or change request into a clarification; a rule that routes phrases such as ``where is my order'' to \texttt{track\_order}; and a rule that routes ``where is my refund'' to \texttt{track\_refund}. The rules were added after the final evaluation. Unit tests and a few manual probes with the real model checked them. They are not part of any reported metric. The order-status phrasing came from manual probing of the demo. The negation guard targets the failure type seen in challenge case F03, so every number in \Cref{sec:results} describes the frozen model without these rules. Other short phrasings, such as ``has my order shipped yet'', still follow the model's prediction.
+After the frozen policy, the demo applies four rule-based product rules: a hardware self-repair boundary; a guard that turns a negated cancel, refund, return, delete, exchange or change request into a clarification; a rule that routes phrases such as ``where is my order'' to \texttt{track\_order}; and a rule that routes ``where is my refund'' to \texttt{track\_refund}. All four were added after the final evaluation and checked with unit tests and a few manual probes against the real model, and none of them is part of any reported metric. The order-status phrasing came from manual probing of the demo, while the negation guard targets the failure type seen in challenge case F03, so every number in \Cref{sec:results} describes the frozen model without these rules. Other short phrasings, such as ``has my order shipped yet'', still follow the model's prediction.
 
-The chatbot also has product limits. It does not look up shipments, change accounts, process refunds, or contact a live agent. Contact records stay in a local SQLite file after explicit form submission. The demo lacks a production retention policy and deployment configuration. Its behavior demonstrates the pipeline; it is not a validated customer-service operation.
+The chatbot also has product limits: it does not look up shipments, change accounts, process refunds or contact a live agent, and contact records stay in a local SQLite file after an explicit form submission. With no production retention policy or deployment configuration, the demo shows how the pipeline works rather than offering a validated customer-service operation.
